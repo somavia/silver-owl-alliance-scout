@@ -14,16 +14,309 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      divisions: {
+        Row: {
+          created_at: string
+          division_name: string
+          event_id: string
+          id: string
+          updated_at: string
+          vex_division_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_name: string
+          event_id: string
+          id?: string
+          updated_at?: string
+          vex_division_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          division_name?: string
+          event_id?: string
+          id?: string
+          updated_at?: string
+          vex_division_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "divisions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_team_divisions: {
+        Row: {
+          created_at: string
+          division_id: string
+          event_id: string
+          event_team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          event_id: string
+          event_team_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          event_id?: string
+          event_team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_team_divisions_event_id_division_id_fkey"
+            columns: ["event_id", "division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "event_team_divisions_event_id_event_team_id_fkey"
+            columns: ["event_id", "event_team_id"]
+            isOneToOne: false
+            referencedRelation: "event_teams"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "event_team_divisions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_teams: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          organization_name: string | null
+          team_name: string
+          updated_at: string
+          vex_team_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          organization_name?: string | null
+          team_name: string
+          updated_at?: string
+          vex_team_number: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          organization_name?: string | null
+          team_name?: string
+          updated_at?: string
+          vex_team_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_teams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          created_at: string
+          end_date: string
+          event_name: string
+          event_url: string | null
+          id: string
+          location: string | null
+          source: Database["public"]["Enums"]["event_source"]
+          start_date: string
+          status: Database["public"]["Enums"]["event_status"]
+          updated_at: string
+          vex_event_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_date: string
+          event_name: string
+          event_url?: string | null
+          id?: string
+          location?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
+          start_date: string
+          status?: Database["public"]["Enums"]["event_status"]
+          updated_at?: string
+          vex_event_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          event_name?: string
+          event_url?: string | null
+          id?: string
+          location?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
+          start_date?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          updated_at?: string
+          vex_event_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      silver_owl_teams: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          team_name: string
+          team_number: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          team_name: string
+          team_number: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          team_name?: string
+          team_number?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      team_memberships: {
+        Row: {
+          created_at: string
+          id: string
+          profile_id: string
+          silver_owl_team_id: string
+          status: Database["public"]["Enums"]["membership_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          profile_id: string
+          silver_owl_team_id: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          profile_id?: string
+          silver_owl_team_id?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_memberships_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_memberships_silver_owl_team_id_fkey"
+            columns: ["silver_owl_team_id"]
+            isOneToOne: false
+            referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_access_silver_owl_team: {
+        Args: { _team_id: string }
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_active_scout: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "coach" | "scout"
+      event_source: "vex_import" | "manual"
+      event_status: "upcoming" | "active" | "completed" | "cancelled"
+      membership_status: "active" | "inactive"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +443,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["coach", "scout"],
+      event_source: ["vex_import", "manual"],
+      event_status: ["upcoming", "active", "completed", "cancelled"],
+      membership_status: ["active", "inactive"],
+    },
   },
 } as const

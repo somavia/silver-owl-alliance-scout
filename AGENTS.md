@@ -36,3 +36,6 @@ use the editor.
 - Keep build-stage metadata in `src/lib/stages.ts` so future stage navigation and roadmap content share one source of truth.
 - Keep unbuilt stages informational and non-interactive until their real workflows exist; the UI must not imply live data or integrations.
 - Keep the owl geometry aligned between `src/components/owl-mark.tsx` and `public/favicon.svg` so browser and in-app branding stay consistent.
+- Store global privileges only in protected `public.user_roles`, never in editable profiles or signup metadata, to prevent self-promotion.
+- Keep event directories shared in `event_teams` and link divisions through `event_team_divisions` with event-scoped foreign keys, to avoid duplicate records and cross-event links.
+- Keep Stage 01 database-only; do not wire tournament screens or imply a VEX connection before those workflows are requested.
