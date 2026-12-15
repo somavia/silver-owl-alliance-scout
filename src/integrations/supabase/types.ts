@@ -321,6 +321,107 @@ export type Database = {
           },
         ]
       }
+      scout_invitation_teams: {
+        Row: {
+          created_at: string
+          invitation_id: string
+          silver_owl_team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitation_id: string
+          silver_owl_team_id: string
+        }
+        Update: {
+          created_at?: string
+          invitation_id?: string
+          silver_owl_team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scout_invitation_teams_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "scout_invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scout_invitation_teams_silver_owl_team_id_fkey"
+            columns: ["silver_owl_team_id"]
+            isOneToOne: false
+            referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scout_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_profile_id: string | null
+          cancelled_at: string | null
+          created_at: string
+          display_name: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          last_send_error: string | null
+          last_sent_at: string | null
+          send_count: number
+          status: Database["public"]["Enums"]["invitation_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_profile_id?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          display_name: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          last_send_error?: string | null
+          last_sent_at?: string | null
+          send_count?: number
+          status?: Database["public"]["Enums"]["invitation_status"]
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_profile_id?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          display_name?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          last_send_error?: string | null
+          last_sent_at?: string | null
+          send_count?: number
+          status?: Database["public"]["Enums"]["invitation_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scout_invitations_accepted_profile_id_fkey"
+            columns: ["accepted_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scout_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scouting_notes: {
         Row: {
           body: string
@@ -492,6 +593,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_my_scout_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       list_scout_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -499,6 +604,14 @@ export type Database = {
           email: string
           registered_at: string
           user_id: string
+        }[]
+      }
+      onboard_scout: {
+        Args: { _display_name: string; _email: string; _team_ids: string[] }
+        Returns: {
+          outcome: string
+          scout_invitation_id: string
+          scout_profile_id: string
         }[]
       }
       save_qualification_match: {
@@ -514,12 +627,26 @@ export type Database = {
         }
         Returns: string
       }
+      update_scout_invitation: {
+        Args: {
+          _display_name: string
+          _invitation_id: string
+          _team_ids: string[]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       alliance_color: "red" | "blue"
       app_role: "coach" | "scout"
       event_source: "vex_import" | "manual"
       event_status: "upcoming" | "active" | "completed" | "cancelled"
+      invitation_status:
+        | "pending"
+        | "accepted"
+        | "expired"
+        | "cancelled"
+        | "failed"
       membership_status: "active" | "inactive"
     }
     CompositeTypes: {
@@ -652,6 +779,13 @@ export const Constants = {
       app_role: ["coach", "scout"],
       event_source: ["vex_import", "manual"],
       event_status: ["upcoming", "active", "completed", "cancelled"],
+      invitation_status: [
+        "pending",
+        "accepted",
+        "expired",
+        "cancelled",
+        "failed",
+      ],
       membership_status: ["active", "inactive"],
     },
   },

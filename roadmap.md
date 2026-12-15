@@ -29,3 +29,12 @@
 - [x] Coach screen at /scouts: Silver Owl teams, assign / deactivate / reactivate / remove scouts, unassigned filter; walkthrough passed against a stand-in backend.
 - [ ] Owner: add the real Silver Owl teams and assign scouts after publishing (signed-in checks against the live backend are not possible from here).
 - [ ] Screen for scouts to write team notes — waits for the match scouting stage; only the protected table exists.
+
+## Student account onboarding
+
+- [x] Database: `scout_invitations` and `scout_invitation_teams` (coach-only), verified-email claiming, coach onboarding and edit actions.
+- [ ] Invitation expiry set to 14 days (owner's answer).
+- [ ] Test access rules, duplicate rule and claiming in the real database (rolled back).
+- [ ] Scouts page: Add students (single + CSV), roster review, results, pending invitations with edit / cancel / reopen.
+- [ ] Tests for roster rules; walkthrough on mobile and desktop.
+- [ ] Future: send and resend invitation emails once an email provider is chosen (database is ready; nothing is sent today).
