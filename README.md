@@ -1,29 +1,35 @@
-# Welcome to your Lovable project
+# Owls Nest
 
-This project was built with [Lovable](https://lovable.dev).
+Owls Nest is Silver Owl Robotics' mobile-first VEX Robotics tournament scouting and alliance-selection platform.
 
-## Build with Lovable
+The current foundation establishes the brand, responsive application shell, and staged product direction. It intentionally contains no invented tournament data or connected integrations.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Planned stages
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+1. Tournament management
+2. Match scouting
+3. Team intelligence
+4. Alliance strategy
+5. Live alliance selection
+
+Attendance, student management, parent portals, payments, parts credits, and general club administration are outside the product scope.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+```sh
+bun install
+bun run dev
+```
+
+## Checks
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun run test
+bun run lint
 ```
 
 ## Built with
 
 - TanStack Start
-- TypeScript
-- React
+- React and TypeScript
 - Tailwind CSS

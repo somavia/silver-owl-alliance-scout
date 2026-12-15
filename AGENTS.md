@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Owls Nest architecture
+
+- Keep build-stage metadata in `src/lib/stages.ts` so future stage navigation and roadmap content share one source of truth.
+- Keep unbuilt stages informational and non-interactive until their real workflows exist; the UI must not imply live data or integrations.
+- Keep the owl geometry aligned between `src/components/owl-mark.tsx` and `public/favicon.svg` so browser and in-app branding stay consistent.
