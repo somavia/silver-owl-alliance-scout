@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, CircleAlert, LoaderCircle, LogOut, UserRound } from "lucide-react";
+import { CalendarDays, CircleAlert, LoaderCircle, LogOut, UserRound, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { OwlMark } from "@/components/owl-mark";
@@ -60,6 +60,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">Events</span>
               <span className="sr-only sm:hidden">Events</span>
             </Link>
+            {isCoach ? (
+              <Link to="/scouts" className={navLinkClass}>
+                <Users className="size-5" aria-hidden="true" />
+                <span className="hidden sm:inline">Scouts</span>
+                <span className="sr-only sm:hidden">Scouts</span>
+              </Link>
+            ) : null}
             <Link to="/account" className={navLinkClass}>
               <UserRound className="size-5" aria-hidden="true" />
               <span className="hidden sm:inline">Account</span>

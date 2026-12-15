@@ -138,6 +138,9 @@ export function getDataErrorMessage(error: unknown): string {
     if (text.includes("events_vex_event_id_key")) {
       return "Another event already uses this VEX event ID.";
     }
+    if (text.includes("silver_owl_teams_team_number_key")) {
+      return "Silver Owl already has a team with that number.";
+    }
     if (text.includes("match_alliance_teams")) return "A team can only appear once in a match.";
     return "That already exists.";
   }

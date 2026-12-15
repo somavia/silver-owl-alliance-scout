@@ -19,6 +19,13 @@
 - [x] Import and manual sync through coach-only server functions (new Supabase Edge Functions are refused in this project; owner informed); token is the server-only secret VEX_EVENTS_API_TOKEN. Verified by a dry run on real data; not yet run end to end by a signed-in coach.
 - [x] Event dashboard, event create/edit/archive, divisions, teams, qualification matches (manual entry always available).
 - [x] Test coach and scout permissions and database rules in the real database (rolled back), and layouts/error handling with a stand-in backend; signed-in checks against the live backend are not possible from here.
-- [ ] Screen for coaches to assign scouts to Silver Owl teams (scouts see nothing until assigned) — not requested yet; ask the owner.
+- [x] Screen for coaches to assign scouts to Silver Owl teams (Stage 01.5).
 - [x] Final report: what was built, database changes, configuration needed, anything unfinished.
 - [ ] Owner: publish, then import one real event as a coach to confirm the live import end to end.
+
+## Stage 01.5 — Scout management and team workspaces
+
+- [x] Database: coach-only scout account list with emails; `scouting_notes` table with team-scoped access rules (27 rolled-back checks passed).
+- [x] Coach screen at /scouts: Silver Owl teams, assign / deactivate / reactivate / remove scouts, unassigned filter; walkthrough passed against a stand-in backend.
+- [ ] Owner: add the real Silver Owl teams and assign scouts after publishing (signed-in checks against the live backend are not possible from here).
+- [ ] Screen for scouts to write team notes — waits for the match scouting stage; only the protected table exists.

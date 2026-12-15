@@ -47,3 +47,6 @@ use the editor.
 - Put every signed-in application route under `src/routes/_authenticated/`; keep sign-in and password recovery public so the client-side Supabase session guard cannot flash protected content.
 - Registration must call Supabase Auth with `display_name` metadata only: the existing `create_scout_profile` trigger owns profile and role insertion, and clients must never insert roles or send role metadata.
 - Password recovery uses the public `/forgot-password` and `/reset-password` routes; the recovery form updates only the new password, never a signed-in `current_password` change.
+- Scout management reads and writes live in `src/lib/scout-management.ts` (browser client, RLS is the gate) with pure rules in `src/lib/scout-rules.ts`; coaches get scout emails only through the `list_scout_accounts` RPC, a SECURITY INVOKER wrapper over a coach-checked `private` definer function, so `auth.users` is never exposed.
+- Gate every team-private table (starting with `scouting_notes`) on `private.can_access_silver_owl_team(silver_owl_team_id)`, so one function decides workspace access for coaches, active assignments and inactive ones.
+- Silver Owl teams are switched inactive, never deleted from the UI, because deleting a team cascades to its scouting records.
