@@ -102,3 +102,12 @@ describe("permissions", () => {
     );
   });
 });
+
+describe("official event status", () => {
+  it("marks an imported event active on its dates, completed after and upcoming before", async () => {
+    const { deriveStatus } = await import("@/lib/vex-events.server");
+    expect(deriveStatus("2027-02-12", "2027-02-13", false, "2027-02-13")).toBe("active");
+    expect(deriveStatus("2027-02-12", "2027-02-13", false, "2027-02-14")).toBe("completed");
+    expect(deriveStatus("2027-02-12", "2027-02-13", false, "2027-01-01")).toBe("upcoming");
+  });
+});

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, ArrowLeft, Info, MapPin, Pencil } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, MapPin, Pencil } from "lucide-react";
 import { useState } from "react";
 
 import { AppShell } from "@/components/app-shell";
@@ -8,6 +8,7 @@ import { DivisionPanel } from "@/components/tournaments/division-panel";
 import { EventFormDialog } from "@/components/tournaments/event-form-dialog";
 import { MatchPanel } from "@/components/tournaments/match-panel";
 import { TeamPanel } from "@/components/tournaments/team-panel";
+import { VexSyncPanel } from "@/components/tournaments/vex-sync";
 import {
   ConfirmDialog,
   controlClass,
@@ -206,16 +207,7 @@ function EventPage() {
                 ))}
               </dl>
             </div>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 self-start rounded-3xl border border-primary/15 bg-surface-tint p-5 text-sm leading-6 sm:p-7">
-              <Info className="mt-0.5 size-5 text-primary" aria-hidden="true" />
-              <div>
-                <p className="font-bold">Official VEX Events import is not connected yet.</p>
-                <p className="mt-1 text-muted-foreground">
-                  Everything shown here was entered by a coach. Divisions, teams and matches can be
-                  added and corrected by hand at any time.
-                </p>
-              </div>
-            </div>
+            <VexSyncPanel event={event} isCoach={isCoach} />
           </section>
         ) : null}
         {tab === "divisions" ? <DivisionPanel detail={detail} isCoach={isCoach} /> : null}

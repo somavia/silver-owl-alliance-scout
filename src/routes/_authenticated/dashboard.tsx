@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Info, MapPin, Plus } from "lucide-react";
+import { CalendarDays, ChevronRight, CloudDownload, Info, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { EventFormDialog } from "@/components/tournaments/event-form-dialog";
+import { VexImportDialog } from "@/components/tournaments/vex-sync";
 import { EmptyState, primaryButtonClass, StatusBadge } from "@/components/tournaments/ui";
 import { Button } from "@/components/ui/button";
 import { WorkspaceError, WorkspaceNotFound, WorkspacePending } from "@/components/workspace-states";
@@ -49,6 +50,7 @@ function DashboardPage() {
   const { data: events } = useSuspenseQuery(eventsQueryOptions);
   const { data: hasScoutAccess } = useSuspenseQuery(scoutAccessQueryOptions(authUser.id));
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
 
   const groups = groupEvents(events);
@@ -71,9 +73,19 @@ function DashboardPage() {
           </p>
         </div>
         {isCoach ? (
-          <Button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
-            <Plus aria-hidden="true" /> New event
-          </Button>
+          <div className="grid gap-2 sm:flex">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setImporting(true)}
+              className={primaryButtonClass}
+            >
+              <CloudDownload aria-hidden="true" /> Import from VEX Events
+            </Button>
+            <Button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
+              <Plus aria-hidden="true" /> New event
+            </Button>
+          </div>
         ) : null}
       </div>
 
@@ -105,7 +117,7 @@ function DashboardPage() {
             }
           >
             {isCoach
-              ? "Create a tournament to start adding its divisions, teams and qualification matches."
+              ? "Import an official event from VEX Events, or create one by hand and add its divisions, teams and matches."
               : "Events appear here once a coach adds them."}
           </EmptyState>
         </div>
@@ -147,6 +159,16 @@ function DashboardPage() {
             </div>
           ) : null}
         </div>
+      ) : null}
+
+      {importing ? (
+        <VexImportDialog
+          onOpenChange={setImporting}
+          onImported={(eventId) => {
+            setImporting(false);
+            void navigate({ to: "/events/$eventId", params: { eventId } });
+          }}
+        />
       ) : null}
 
       {creating ? (
