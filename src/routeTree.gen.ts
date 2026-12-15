@@ -16,8 +16,10 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedScoutingRouteImport } from './routes/_authenticated/scouting'
 import { Route as AuthenticatedScoutsRouteImport } from './routes/_authenticated/scouts'
 import { Route as AuthenticatedEventsEventIdRouteImport } from './routes/_authenticated/events.$eventId'
+import { Route as AuthenticatedTeamsEventTeamIdRouteImport } from './routes/_authenticated/teams.$eventTeamId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +55,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedScoutingRoute = AuthenticatedScoutingRouteImport.update({
+  id: '/scouting',
+  path: '/scouting',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedScoutsRoute = AuthenticatedScoutsRouteImport.update({
   id: '/scouts',
   path: '/scouts',
@@ -64,6 +71,12 @@ const AuthenticatedEventsEventIdRoute =
     path: '/events/$eventId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamsEventTeamIdRoute =
+  AuthenticatedTeamsEventTeamIdRouteImport.update({
+    id: '/teams/$eventTeamId',
+    path: '/teams/$eventTeamId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,8 +85,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/account': typeof AuthenticatedAccountRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scouting': typeof AuthenticatedScoutingRoute
   '/scouts': typeof AuthenticatedScoutsRoute
   '/events/$eventId': typeof AuthenticatedEventsEventIdRoute
+  '/teams/$eventTeamId': typeof AuthenticatedTeamsEventTeamIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,8 +97,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/account': typeof AuthenticatedAccountRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scouting': typeof AuthenticatedScoutingRoute
   '/scouts': typeof AuthenticatedScoutsRoute
   '/events/$eventId': typeof AuthenticatedEventsEventIdRoute
+  '/teams/$eventTeamId': typeof AuthenticatedTeamsEventTeamIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,8 +111,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/scouting': typeof AuthenticatedScoutingRoute
   '/_authenticated/scouts': typeof AuthenticatedScoutsRoute
   '/_authenticated/events/$eventId': typeof AuthenticatedEventsEventIdRoute
+  '/_authenticated/teams/$eventTeamId': typeof AuthenticatedTeamsEventTeamIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,8 +125,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/account'
     | '/dashboard'
+    | '/scouting'
     | '/scouts'
     | '/events/$eventId'
+    | '/teams/$eventTeamId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -116,8 +137,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/account'
     | '/dashboard'
+    | '/scouting'
     | '/scouts'
     | '/events/$eventId'
+    | '/teams/$eventTeamId'
   id:
     | '__root__'
     | '/'
@@ -127,8 +150,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/account'
     | '/_authenticated/dashboard'
+    | '/_authenticated/scouting'
     | '/_authenticated/scouts'
     | '/_authenticated/events/$eventId'
+    | '/_authenticated/teams/$eventTeamId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/scouting': {
+      id: '/_authenticated/scouting'
+      path: '/scouting'
+      fullPath: '/scouting'
+      preLoaderRoute: typeof AuthenticatedScoutingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/scouts': {
       id: '/_authenticated/scouts'
       path: '/scouts'
@@ -204,21 +236,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEventsEventIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/teams/$eventTeamId': {
+      id: '/_authenticated/teams/$eventTeamId'
+      path: '/teams/$eventTeamId'
+      fullPath: '/teams/$eventTeamId'
+      preLoaderRoute: typeof AuthenticatedTeamsEventTeamIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedScoutingRoute: typeof AuthenticatedScoutingRoute
   AuthenticatedScoutsRoute: typeof AuthenticatedScoutsRoute
   AuthenticatedEventsEventIdRoute: typeof AuthenticatedEventsEventIdRoute
+  AuthenticatedTeamsEventTeamIdRoute: typeof AuthenticatedTeamsEventTeamIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedScoutingRoute: AuthenticatedScoutingRoute,
   AuthenticatedScoutsRoute: AuthenticatedScoutsRoute,
   AuthenticatedEventsEventIdRoute: AuthenticatedEventsEventIdRoute,
+  AuthenticatedTeamsEventTeamIdRoute: AuthenticatedTeamsEventTeamIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

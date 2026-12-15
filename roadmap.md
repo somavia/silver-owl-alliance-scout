@@ -28,7 +28,7 @@
 - [x] Database: coach-only scout account list with emails; `scouting_notes` table with team-scoped access rules (27 rolled-back checks passed).
 - [x] Coach screen at /scouts: Silver Owl teams, assign / deactivate / reactivate / remove scouts, unassigned filter; walkthrough passed against a stand-in backend.
 - [ ] Owner: add the real Silver Owl teams and assign scouts after publishing (signed-in checks against the live backend are not possible from here).
-- [ ] Screen for scouts to write team notes — waits for the match scouting stage; only the protected table exists.
+- [x] Screen for scouts to write team notes (built in Stage 02 on team profiles).
 
 ## Student account onboarding
 
@@ -38,3 +38,11 @@
 - [x] Coach-issued activation codes: database (hashed, single-use, 14 days, 10-attempt lock), coach code controls, student activation on the sign-in page; 30 rolled-back database checks passed.
 - [ ] Owner: after publishing, onboard one real student, hand over the code and have them activate, to confirm account creation and sign-in end to end (no account is created or altered for checks).
 - [ ] Future: send and resend invitation emails once an email provider is chosen (database is ready; nothing is sent today).
+
+## Stage 02 — Match scouting and team intelligence
+
+- [x] Database: `scouting_reports`, note categories and author names on `scouting_notes`, `team_scouting_status` (flag / DNP per workspace); 43 rolled-back permission checks passed.
+- [x] Scouting page: workspace, event and division pickers, real match list with tap-to-scout report form, report review and editing.
+- [x] Team directory (search, division, Play with / against from the schedule, flagged, DNP at the bottom) and team profiles with schedule, reports, categorised notes and earlier-event history.
+- [x] Walkthrough on phone, tablet (portrait and landscape) and desktop against a stand-in backend: 9 checks passed.
+- [ ] Owner: publish, sync a real match schedule, then have a signed-in scout submit one report (signed-in checks against the live backend are not possible from here).

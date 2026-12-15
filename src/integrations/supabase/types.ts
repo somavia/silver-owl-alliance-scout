@@ -433,7 +433,9 @@ export type Database = {
       }
       scouting_notes: {
         Row: {
+          author_name: string
           body: string
+          category: string
           created_at: string
           created_by: string
           event_id: string
@@ -445,7 +447,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          author_name?: string
           body: string
+          category: string
           created_at?: string
           created_by?: string
           event_id: string
@@ -456,7 +460,9 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          author_name?: string
           body?: string
+          category?: string
           created_at?: string
           created_by?: string
           event_id?: string
@@ -497,6 +503,116 @@ export type Database = {
           },
           {
             foreignKeyName: "scouting_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scouting_reports: {
+        Row: {
+          author_name: string
+          colour: string | null
+          created_at: string
+          created_by: string
+          division_id: string
+          event_id: string
+          event_team_id: string
+          id: string
+          match_id: string
+          max_stack_height: number | null
+          notes: string | null
+          outcome: string | null
+          pace: string | null
+          pins: number
+          positioning: string | null
+          silver_owl_team_id: string
+          strategy: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string
+          colour?: string | null
+          created_at?: string
+          created_by?: string
+          division_id: string
+          event_id: string
+          event_team_id: string
+          id?: string
+          match_id: string
+          max_stack_height?: number | null
+          notes?: string | null
+          outcome?: string | null
+          pace?: string | null
+          pins?: number
+          positioning?: string | null
+          silver_owl_team_id: string
+          strategy?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          author_name?: string
+          colour?: string | null
+          created_at?: string
+          created_by?: string
+          division_id?: string
+          event_id?: string
+          event_team_id?: string
+          id?: string
+          match_id?: string
+          max_stack_height?: number | null
+          notes?: string | null
+          outcome?: string | null
+          pace?: string | null
+          pins?: number
+          positioning?: string | null
+          silver_owl_team_id?: string
+          strategy?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scouting_reports_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_reports_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_reports_event_team_fkey"
+            columns: ["event_id", "event_team_id"]
+            isOneToOne: false
+            referencedRelation: "event_teams"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "scouting_reports_match_fkey"
+            columns: ["event_id", "division_id", "match_id"]
+            isOneToOne: false
+            referencedRelation: "qualification_matches"
+            referencedColumns: ["event_id", "division_id", "id"]
+          },
+          {
+            foreignKeyName: "scouting_reports_silver_owl_team_id_fkey"
+            columns: ["silver_owl_team_id"]
+            isOneToOne: false
+            referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_reports_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -571,6 +687,69 @@ export type Database = {
             columns: ["silver_owl_team_id"]
             isOneToOne: false
             referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_scouting_status: {
+        Row: {
+          created_at: string
+          dnp: boolean
+          event_id: string
+          event_team_id: string
+          flagged: boolean
+          silver_owl_team_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dnp?: boolean
+          event_id: string
+          event_team_id: string
+          flagged?: boolean
+          silver_owl_team_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          dnp?: boolean
+          event_id?: string
+          event_team_id?: string
+          flagged?: boolean
+          silver_owl_team_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_scouting_status_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_scouting_status_event_team_fkey"
+            columns: ["event_id", "event_team_id"]
+            isOneToOne: false
+            referencedRelation: "event_teams"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "team_scouting_status_silver_owl_team_id_fkey"
+            columns: ["silver_owl_team_id"]
+            isOneToOne: false
+            referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_scouting_status_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

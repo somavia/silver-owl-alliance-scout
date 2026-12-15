@@ -31,7 +31,7 @@ const NOT_ALLOWED = { code: "42501", message: "Not allowed" };
 type Page<T> = { data: T[] | null; error: unknown };
 
 /** The database returns at most 1000 rows per request; large events need every page. */
-async function fetchAll<T>(run: (from: number, to: number) => PromiseLike<Page<T>>) {
+export async function fetchAll<T>(run: (from: number, to: number) => PromiseLike<Page<T>>) {
   const rows: T[] = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await run(from, from + PAGE_SIZE - 1);

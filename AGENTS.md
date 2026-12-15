@@ -57,3 +57,4 @@ use the editor.
 - Invitations are cancelled or reopened, never deleted, and their email is immutable; the validity period lives only in `scout_invitations_guard`, and `last_sent_at`/`send_count`/`last_send_error` plus the `failed` state are reserved for a future server-side email sender.
 - Student activation lives in `src/lib/student-activation.functions.ts` (+ `.server.ts`), the only service-role auth code; it answers only matched/not, takes no role or team, and trusts only `verify_scout_activation` (service_role-only) so existence never leaks.
 - Activation code hashes are written only by `generate_scout_activation_code` and `verify_scout_activation`; `scout_invitations_guard` ignores other writes and wipes the code on any status change, keeping codes single-use.
+- Match scouting rules: see `src/lib/AGENTS.md`.

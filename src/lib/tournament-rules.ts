@@ -146,6 +146,9 @@ export function getDataErrorMessage(error: unknown): string {
   }
 
   if (code === "23503") {
+    if (text.includes("scouting_reports")) {
+      return "Scouting reports have been written about this, so it can't be removed.";
+    }
     return "This team is in the match schedule. Remove it from those matches first.";
   }
 

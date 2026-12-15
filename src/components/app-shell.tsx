@@ -1,6 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, CircleAlert, LoaderCircle, LogOut, UserRound, Users } from "lucide-react";
+import {
+  CalendarDays,
+  CircleAlert,
+  ClipboardCheck,
+  LoaderCircle,
+  LogOut,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { OwlMark } from "@/components/owl-mark";
@@ -57,20 +65,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Workspace" className="flex shrink-0 items-center gap-1">
             <Link to="/dashboard" className={navLinkClass}>
               <CalendarDays className="size-5" aria-hidden="true" />
-              <span className="hidden sm:inline">Events</span>
-              <span className="sr-only sm:hidden">Events</span>
+              <span className="hidden md:inline">Events</span>
+              <span className="sr-only md:hidden">Events</span>
+            </Link>
+            <Link to="/scouting" className={navLinkClass}>
+              <ClipboardCheck className="size-5" aria-hidden="true" />
+              <span className="hidden md:inline">Scouting</span>
+              <span className="sr-only md:hidden">Scouting</span>
             </Link>
             {isCoach ? (
               <Link to="/scouts" className={navLinkClass}>
                 <Users className="size-5" aria-hidden="true" />
-                <span className="hidden sm:inline">Scouts</span>
-                <span className="sr-only sm:hidden">Scouts</span>
+                <span className="hidden md:inline">Scouts</span>
+                <span className="sr-only md:hidden">Scouts</span>
               </Link>
             ) : null}
             <Link to="/account" className={navLinkClass}>
               <UserRound className="size-5" aria-hidden="true" />
-              <span className="hidden sm:inline">Account</span>
-              <span className="sr-only sm:hidden">Account</span>
+              <span className="hidden md:inline">Account</span>
+              <span className="sr-only md:hidden">Account</span>
             </Link>
             <Button
               type="button"
@@ -84,8 +97,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               ) : (
                 <LogOut className="size-4" aria-hidden="true" />
               )}
-              <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
-              <span className="sr-only sm:hidden">Sign out</span>
+              <span className="hidden md:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
+              <span className="sr-only md:hidden">Sign out</span>
             </Button>
           </nav>
         </div>
