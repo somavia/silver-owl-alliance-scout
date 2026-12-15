@@ -130,7 +130,19 @@ export function scoutAccessQueryOptions(userId: string) {
         .eq("profile_id", userId)
         .eq("status", "active");
       if (error) throw error;
-      return data.some((membership) => membership.silver_owl_teams !== null);
+      if (data.some((membership) => membership.silver_owl_teams !== null)) return true;
+
+      // Safety net for an invited student whose teams were not switched on when their email was
+      // confirmed. The database still refuses unless the email is confirmed.
+      const claim = await supabase.rpc("claim_my_scout_invitations");
+      if (claim.error || !claim.data) return false;
+      const retry = await supabase
+        .from("team_memberships")
+        .select("id, silver_owl_teams(id)")
+        .eq("profile_id", userId)
+        .eq("status", "active");
+      if (retry.error) throw retry.error;
+      return retry.data.some((membership) => membership.silver_owl_teams !== null);
     },
     staleTime: 60_000,
   });

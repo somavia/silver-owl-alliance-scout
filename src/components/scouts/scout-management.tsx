@@ -2,6 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Pencil, Plus, Search, UserPlus, Users, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { InvitationList } from "@/components/scouts/invitation-list";
+import { StudentOnboardingDialog } from "@/components/scouts/student-onboarding";
 import {
   controlClass,
   EmptyState,
@@ -19,6 +21,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useRosterMutation } from "@/hooks/use-roster-mutation";
+import { isOpenInvitation } from "@/lib/invitation-rules";
+import { scoutInvitationsQueryOptions } from "@/lib/scout-invitations";
 import {
   assignScout,
   removeAssignment,
@@ -54,6 +58,9 @@ export function ScoutManagement({
 }) {
   const { data: roster } = useSuspenseQuery(scoutRosterQueryOptions);
   const { teams, scouts } = roster;
+  const { data: invitations } = useSuspenseQuery(scoutInvitationsQueryOptions);
+  const waiting = invitations.filter((invitation) => isOpenInvitation(invitation.status)).length;
+  const [onboarding, setOnboarding] = useState(false);
 
   const [actionError, setActionError] = useState("");
   const [editingTeam, setEditingTeam] = useState<SilverOwlTeam | "new" | null>(null);
@@ -210,6 +217,34 @@ export function ScoutManagement({
     <div className="grid gap-10">
       <ErrorNote message={actionError} />
 
+      <section
+        aria-labelledby="onboarding-heading"
+        className="grid gap-4 rounded-3xl border border-primary/20 bg-secondary/60 p-4 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6"
+      >
+        <div className="min-w-0">
+          <h2
+            id="onboarding-heading"
+            className="font-display text-xl font-bold tracking-[-0.025em]"
+          >
+            Onboard students
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Add one student or import your whole roster from a CSV, then put each student on their
+            teams.{" "}
+            {waiting > 0
+              ? `${waiting} invited ${waiting === 1 ? "student is" : "students are"} waiting to join.`
+              : ""}
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={() => run(() => setOnboarding(true))}
+          className="min-h-14 rounded-xl px-6 text-base font-bold"
+        >
+          <UserPlus aria-hidden="true" /> Add students
+        </Button>
+      </section>
+
       <section aria-labelledby="teams-heading">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <h2 id="teams-heading" className="font-display text-xl font-bold tracking-[-0.025em]">
@@ -339,6 +374,8 @@ export function ScoutManagement({
         )}
       </section>
 
+      <InvitationList invitations={invitations} teams={teams} />
+
       <section aria-labelledby="scouts-heading">
         <h2 id="scouts-heading" className="font-display text-xl font-bold tracking-[-0.025em]">
           Scout accounts{" "}
@@ -350,8 +387,8 @@ export function ScoutManagement({
         {scouts.length === 0 ? (
           <div className="mt-4">
             <EmptyState icon={Users} title="No scouts have registered yet">
-              Scouts create their own account from the sign-in page. They appear here as soon as
-              they register, ready to be assigned to a team.
+              Use Add students to invite your roster, or let scouts create their own account from
+              the sign-in page. They appear here as soon as they register.
             </EmptyState>
           </div>
         ) : (
@@ -510,6 +547,15 @@ export function ScoutManagement({
             Team is active
           </label>
         </FormDialog>
+      ) : null}
+
+      {onboarding ? (
+        <StudentOnboardingDialog
+          teams={teams}
+          scouts={scouts}
+          invitations={invitations}
+          onClose={() => setOnboarding(false)}
+        />
       ) : null}
 
       {adding && team ? (

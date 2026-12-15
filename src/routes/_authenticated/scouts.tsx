@@ -7,10 +7,12 @@ import { EmptyState } from "@/components/tournaments/ui";
 import { WorkspaceError, WorkspaceNotFound, WorkspacePending } from "@/components/workspace-states";
 import { useAccount } from "@/hooks/use-account";
 import { accountQueryOptions } from "@/lib/auth";
+import { scoutInvitationsQueryOptions } from "@/lib/scout-invitations";
 import { scoutRosterQueryOptions } from "@/lib/scout-management";
 
 const TITLE = "Scout management | Owls Nest";
-const DESCRIPTION = "Assign Silver Owl Robotics scouts to their team scouting workspaces.";
+const DESCRIPTION =
+  "Onboard Silver Owl Robotics students and assign scouts to their team scouting workspaces.";
 
 export const Route = createFileRoute("/_authenticated/scouts")({
   validateSearch: (search: Record<string, unknown>): { team?: string } => {
@@ -33,7 +35,10 @@ export const Route = createFileRoute("/_authenticated/scouts")({
     );
     // The database refuses this list for anyone but a coach, so scouts never request it.
     if (account.roles.includes("coach")) {
-      await context.queryClient.ensureQueryData(scoutRosterQueryOptions);
+      await Promise.all([
+        context.queryClient.ensureQueryData(scoutRosterQueryOptions),
+        context.queryClient.ensureQueryData(scoutInvitationsQueryOptions),
+      ]);
     }
   },
   component: ScoutsPage,
