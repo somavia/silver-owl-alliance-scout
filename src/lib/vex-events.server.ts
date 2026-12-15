@@ -89,12 +89,18 @@ async function vexGetAll<T>(path: string, query: [string, string][] = []) {
   return rows;
 }
 
-function saved<T>(result: { data: T | null; error: { message: string } | null }): T {
+function found<T>(result: { data: T; error: { message: string } | null }): T {
   if (result.error) {
     console.error("VEX sync could not save", result.error.message);
     throw new VexError("save_failed");
   }
-  return result.data as T;
+  return result.data;
+}
+
+function saved<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
+  const data = found(result);
+  if (data === null || data === undefined) throw new VexError("save_failed");
+  return data;
 }
 
 function chunk<T>(rows: T[], size: number) {
@@ -140,7 +146,7 @@ export function deriveStatus(startDate: string, endDate: string, ongoing: boolea
 export async function syncVexEvent(supabase: Db, input: { sku?: string; eventId?: string }) {
   let existing = null;
   if (input.eventId) {
-    existing = saved(
+    existing = found(
       await supabase.from("events").select("*").eq("id", input.eventId).maybeSingle(),
     );
     if (!existing) throw new VexError("not_found");
@@ -150,7 +156,7 @@ export async function syncVexEvent(supabase: Db, input: { sku?: string; eventId?
   if (!sku) throw new VexError("no_vex_id");
 
   if (!existing) {
-    existing = saved(
+    existing = found(
       await supabase.from("events").select("*").eq("vex_event_id", sku).maybeSingle(),
     );
   }
@@ -304,10 +310,10 @@ export async function syncVexDivisionMatches(
   supabase: Db,
   input: { eventId: string; divisionId: string },
 ) {
-  const event = saved(
+  const event = found(
     await supabase.from("events").select("vex_event_id").eq("id", input.eventId).maybeSingle(),
   );
-  const division = saved(
+  const division = found(
     await supabase
       .from("divisions")
       .select("vex_division_id")
