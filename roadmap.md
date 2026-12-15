@@ -11,3 +11,12 @@
 - [x] Add a protected account workspace using the existing profiles and user_roles records.
 - [x] Add authentication tests and verify loading, errors, guards, and mobile layouts.
 - [ ] Exercise live registration and recovery with a real email address; no test users will be created automatically.
+
+## Stage 01 — Tournament management
+
+- [ ] Database: add season/archive/sync fields, qualification matches and alliance line-ups (awaiting approval).
+- [ ] VEX Events: target only https://events.vex.com/api/v2/ (never robotevents.com); verify events, teams, divisions and matches really come back with the owner's token before building the import; report anything unavailable.
+- [ ] Edge function for VEX Events import and manual sync, token kept in Edge Function secrets.
+- [ ] Event dashboard, event create/edit/archive, divisions, teams, qualification matches (manual entry always available).
+- [ ] Test coach and scout permissions, database operations, mobile layouts and error handling.
+- [ ] Final report: what was built, database changes, configuration needed, anything unfinished.
