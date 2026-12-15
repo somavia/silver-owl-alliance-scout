@@ -359,6 +359,9 @@ export type Database = {
         Row: {
           accepted_at: string | null
           accepted_profile_id: string | null
+          activation_code_hash: string | null
+          activation_code_set_at: string | null
+          activation_failed_attempts: number
           cancelled_at: string | null
           created_at: string
           display_name: string
@@ -376,6 +379,9 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           accepted_profile_id?: string | null
+          activation_code_hash?: string | null
+          activation_code_set_at?: string | null
+          activation_failed_attempts?: number
           cancelled_at?: string | null
           created_at?: string
           display_name: string
@@ -392,6 +398,9 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           accepted_profile_id?: string | null
+          activation_code_hash?: string | null
+          activation_code_set_at?: string | null
+          activation_failed_attempts?: number
           cancelled_at?: string | null
           created_at?: string
           display_name?: string
@@ -597,6 +606,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      generate_scout_activation_code: {
+        Args: { _invitation_id: string }
+        Returns: string
+      }
       list_scout_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -634,6 +647,14 @@ export type Database = {
           _team_ids: string[]
         }
         Returns: undefined
+      }
+      verify_scout_activation: {
+        Args: { _code: string; _email: string; _name: string }
+        Returns: {
+          existing_user_id: string
+          invitation_id: string
+          invited_name: string
+        }[]
       }
     }
     Enums: {
