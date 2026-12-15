@@ -321,6 +321,79 @@ export type Database = {
           },
         ]
       }
+      scouting_notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          event_id: string
+          event_team_id: string | null
+          id: string
+          silver_owl_team_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string
+          event_id: string
+          event_team_id?: string | null
+          id?: string
+          silver_owl_team_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          event_id?: string
+          event_team_id?: string | null
+          id?: string
+          silver_owl_team_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scouting_notes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_notes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_notes_event_team_fkey"
+            columns: ["event_id", "event_team_id"]
+            isOneToOne: false
+            referencedRelation: "event_teams"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "scouting_notes_silver_owl_team_id_fkey"
+            columns: ["silver_owl_team_id"]
+            isOneToOne: false
+            referencedRelation: "silver_owl_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scouting_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       silver_owl_teams: {
         Row: {
           active: boolean
@@ -419,6 +492,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      list_scout_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          email: string
+          registered_at: string
+          user_id: string
+        }[]
+      }
       save_qualification_match: {
         Args: {
           _blue: string[]
