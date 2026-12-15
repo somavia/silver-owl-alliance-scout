@@ -38,7 +38,12 @@ use the editor.
 - Keep the owl geometry aligned between `src/components/owl-mark.tsx` and `public/favicon.svg` so browser and in-app branding stay consistent.
 - Store global privileges only in protected `public.user_roles`, never in editable profiles or signup metadata, to prevent self-promotion.
 - Keep event directories shared in `event_teams` and link divisions through `event_team_divisions` with event-scoped foreign keys, to avoid duplicate records and cross-event links.
-- Keep Stage 01 database-only; do not wire tournament screens or imply a VEX connection before those workflows are requested.
+- Tournament reads and writes live in `src/lib/tournaments.ts` and use the browser Supabase client, so RLS (coach manages, active scout reads) is the only gate; pure rules and error wording live in `src/lib/tournament-rules.ts` and are covered by `src/test/tournament-rules.test.ts`.
+- Save a qualification match only through the `save_qualification_match` RPC so the match and both alliances are written atomically.
+- Archive events with `events.archived_at`; the UI never hard-deletes an event, so tournament history cannot be lost by a tap.
+- Official data comes only from `https://events.vex.com/api/v2` (never robotevents.com), called from `src/lib/vex-events.server.ts` behind coach-checked server functions in `src/lib/vex-events.functions.ts`; this stack refuses new Supabase Edge Functions, so server functions hold the server-only secret `VEX_EVENTS_API_TOKEN` instead.
+- VEX server functions write with the caller's own Supabase client from `requireSupabaseAuth`, never the service role, so RLS still decides what a sync may change; `src/lib/supabase-auth-attacher.ts` in `src/start.ts` supplies the bearer token.
+- Wrap every signed-in page in `AppShell` and read the role with `useAccount()`; hide coach controls for scouts but never rely on that for security.
 - Put every signed-in application route under `src/routes/_authenticated/`; keep sign-in and password recovery public so the client-side Supabase session guard cannot flash protected content.
 - Registration must call Supabase Auth with `display_name` metadata only: the existing `create_scout_profile` trigger owns profile and role insertion, and clients must never insert roles or send role metadata.
 - Password recovery uses the public `/forgot-password` and `/reset-password` routes; the recovery form updates only the new password, never a signed-in `current_password` change.

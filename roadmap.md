@@ -14,9 +14,10 @@
 
 ## Stage 01 — Tournament management
 
-- [ ] Database: add season/archive/sync fields, qualification matches and alliance line-ups (awaiting approval).
+- [x] Database: add season/archive/sync fields, qualification matches and alliance line-ups.
 - [ ] VEX Events: target only https://events.vex.com/api/v2/ (never robotevents.com); verify events, teams, divisions and matches really come back with the owner's token before building the import; report anything unavailable.
-- [ ] Edge function for VEX Events import and manual sync, token kept in Edge Function secrets.
-- [ ] Event dashboard, event create/edit/archive, divisions, teams, qualification matches (manual entry always available).
-- [ ] Test coach and scout permissions, database operations, mobile layouts and error handling.
+- [ ] VEX Events import and manual sync through server-side functions (new Supabase Edge Functions are refused in this project; owner informed), token kept as a server-only secret. Read-only check function is built; import waits on the owner's token and a successful live check.
+- [x] Event dashboard, event create/edit/archive, divisions, teams, qualification matches (manual entry always available).
+- [x] Test coach and scout permissions and database rules in the real database (rolled back), and layouts/error handling with a stand-in backend; signed-in checks against the live backend are not possible from here.
+- [ ] Screen for coaches to assign scouts to Silver Owl teams (scouts see nothing until assigned) — not requested yet; ask the owner.
 - [ ] Final report: what was built, database changes, configuration needed, anything unfinished.
