@@ -39,3 +39,6 @@ use the editor.
 - Store global privileges only in protected `public.user_roles`, never in editable profiles or signup metadata, to prevent self-promotion.
 - Keep event directories shared in `event_teams` and link divisions through `event_team_divisions` with event-scoped foreign keys, to avoid duplicate records and cross-event links.
 - Keep Stage 01 database-only; do not wire tournament screens or imply a VEX connection before those workflows are requested.
+- Put every signed-in application route under `src/routes/_authenticated/`; keep sign-in and password recovery public so the client-side Supabase session guard cannot flash protected content.
+- Registration must call Supabase Auth with `display_name` metadata only: the existing `create_scout_profile` trigger owns profile and role insertion, and clients must never insert roles or send role metadata.
+- Password recovery uses the public `/forgot-password` and `/reset-password` routes; the recovery form updates only the new password, never a signed-in `current_password` change.

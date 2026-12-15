@@ -13,6 +13,7 @@ import {
   Smartphone,
 } from "lucide-react";
 
+import { AuthEntryLink } from "@/components/auth/auth-entry-link";
 import { OwlMark } from "@/components/owl-mark";
 import { buildStages } from "@/lib/stages";
 
@@ -97,9 +98,12 @@ function Index() {
             ))}
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold sm:flex">
-            <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-            Stage 00 · Foundation
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold lg:flex">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              Stage 00 · Foundation
+            </div>
+            <AuthEntryLink />
           </div>
         </div>
       </header>
