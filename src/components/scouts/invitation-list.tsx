@@ -1,7 +1,8 @@
 import { format, parseISO } from "date-fns";
-import { Info, MailQuestion } from "lucide-react";
+import { Info, KeyRound, MailQuestion } from "lucide-react";
 import { useState } from "react";
 
+import { ActivationCode } from "@/components/scouts/activation-code";
 import { TeamToggles } from "@/components/scouts/team-toggles";
 import {
   ConfirmDialog,
@@ -11,6 +12,13 @@ import {
   FormDialog,
 } from "@/components/tournaments/ui";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useRosterMutation } from "@/hooks/use-roster-mutation";
 import {
   getInvitationErrorMessage,
@@ -20,6 +28,7 @@ import {
   type InvitationStatus,
 } from "@/lib/invitation-rules";
 import {
+  generateActivationCode,
   setInvitationStatus,
   updateInvitation,
   type ScoutInvitation,
@@ -63,9 +72,13 @@ export function InvitationList({
   const [formError, setFormError] = useState("");
   const [cancelling, setCancelling] = useState<ScoutInvitation | null>(null);
   const [actionError, setActionError] = useState("");
+  const [coding, setCoding] = useState<ScoutInvitation | null>(null);
+  const [issuedCode, setIssuedCode] = useState("");
+  const [codeError, setCodeError] = useState("");
 
   const save = useRosterMutation(updateInvitation);
   const setStatus = useRosterMutation(setInvitationStatus);
+  const issueCode = useRosterMutation(generateActivationCode);
 
   const counts: Record<Filter, number> = { open: 0, accepted: 0, closed: 0 };
   for (const invitation of invitations) counts[filterOf(invitation.status)] += 1;
@@ -109,16 +122,16 @@ export function InvitationList({
           <p className="mt-3 grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-2 text-sm leading-6 text-muted-foreground">
             <Info className="mt-0.5 size-5 text-primary" aria-hidden="true" />
             <span>
-              Invitation emails are not sent yet. Each student joins by creating an account with
-              their invited email address; their teams switch on once they confirm it.
+              No emails are sent. Give each student their activation code; on the sign-in page they
+              enter their name, email and code, choose a password, and their teams switch on.
             </span>
           </p>
 
           <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Filter invitations">
             {(
               [
-                ["open", "Waiting"],
-                ["accepted", "Joined"],
+                ["open", "Awaiting"],
+                ["accepted", "Registered"],
                 ["closed", "Closed"],
               ] as const
             ).map(([value, label]) => (
@@ -146,9 +159,9 @@ export function InvitationList({
           {visible.length === 0 ? (
             <p className="mt-6 text-center text-sm text-muted-foreground">
               {filter === "open"
-                ? "No students are waiting to join."
+                ? "No students are awaiting registration."
                 : filter === "accepted"
-                  ? "No invited student has joined yet."
+                  ? "No invited student has registered yet."
                   : "No cancelled or expired invitations."}
             </p>
           ) : (
@@ -186,15 +199,28 @@ export function InvitationList({
                     </p>
                     <p className="text-xs leading-5 text-muted-foreground">
                       {invitation.status === "accepted" && invitation.acceptedAt
-                        ? `Joined ${day(invitation.acceptedAt)}`
+                        ? `Registered ${day(invitation.acceptedAt)}`
                         : open
-                          ? `Invited ${day(invitation.createdAt)} · expires ${day(invitation.expiresAt)}`
+                          ? `${invitation.codeIssuedAt ? `Code issued ${day(invitation.codeIssuedAt)}` : "No activation code yet"} · expires ${day(invitation.expiresAt)}`
                           : `Invited ${day(invitation.createdAt)}`}
                     </p>
                     {invitation.status === "accepted" ? null : (
                       <div className="flex flex-wrap gap-2">
                         {open ? (
                           <>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              aria-label={`Activation code for ${invitation.displayName}`}
+                              onClick={() => {
+                                setIssuedCode("");
+                                setCodeError("");
+                                setCoding(invitation);
+                              }}
+                              className={actionButtonClass}
+                            >
+                              <KeyRound aria-hidden="true" /> Activation code
+                            </Button>
                             <Button
                               type="button"
                               variant="outline"
@@ -280,6 +306,64 @@ export function InvitationList({
             />
           </div>
         </FormDialog>
+      ) : null}
+
+      {coding ? (
+        <Dialog open onOpenChange={(open) => !open && !issueCode.isPending && setCoding(null)}>
+          <DialogContent className="w-[calc(100%-1.5rem)] max-w-md rounded-3xl border-border bg-card p-5 sm:p-7">
+            <DialogHeader className="pr-8 text-left">
+              <DialogTitle className="font-display text-xl font-bold tracking-[-0.025em]">
+                Activation code for {coding.displayName}
+              </DialogTitle>
+              <DialogDescription className="text-sm leading-6">
+                {issuedCode
+                  ? "Copy this code and give it to the student now. It is shown only once, works once, and lasts 14 days."
+                  : coding.codeIssuedAt
+                    ? "Codes are never stored in readable form, so an issued code cannot be shown again. A new code stops the previous one from working."
+                    : "Create a single-use code for this student. It lasts 14 days."}
+              </DialogDescription>
+            </DialogHeader>
+            {issuedCode ? (
+              <>
+                <ActivationCode code={issuedCode} student={coding.displayName} />
+                <p className="text-xs leading-5 text-muted-foreground">
+                  The student enters it with the name “{coding.displayName}” and {coding.email}.
+                </p>
+              </>
+            ) : null}
+            <ErrorNote message={codeError} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={issueCode.isPending}
+                onClick={() => setCoding(null)}
+                className={actionButtonClass}
+              >
+                {issuedCode ? "Done" : "Close"}
+              </Button>
+              {issuedCode ? null : (
+                <Button
+                  type="button"
+                  disabled={issueCode.isPending}
+                  onClick={() => {
+                    setCodeError("");
+                    issueCode.mutate(
+                      { invitationId: coding.id },
+                      {
+                        onSuccess: (code) => setIssuedCode(typeof code === "string" ? code : ""),
+                        onError: (error) => setCodeError(getInvitationErrorMessage(error)),
+                      },
+                    );
+                  }}
+                  className={actionButtonClass}
+                >
+                  {coding.codeIssuedAt ? "Create new code" : "Create code"}
+                </Button>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       ) : null}
 
       {cancelling ? (

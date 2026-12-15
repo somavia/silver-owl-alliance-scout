@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, FileUp, Info, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
 
+import { ActivationCode, CopyButton } from "@/components/scouts/activation-code";
 import { TeamToggles } from "@/components/scouts/team-toggles";
 import { controlClass, ErrorNote, primaryButtonClass } from "@/components/tournaments/ui";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,11 @@ export function StudentOnboardingDialog({
     );
   }
 
+  const codeList = (finished ?? [])
+    .flatMap(({ row, result }) =>
+      result.code ? [`${row.name.trim()}\t${normalizeEmail(row.email)}\t${result.code}`] : [],
+    )
+    .join("\n");
   const remaining = rows.filter((row) => !isBlank(row)).length;
 
   return (
@@ -212,15 +218,24 @@ export function StudentOnboardingDialog({
                       </span>
                     </p>
                     <ul className="mt-2 grid gap-1.5">
-                      {group.map(({ row }) => (
+                      {group.map(({ row, result }) => (
                         <li
                           key={row.key}
-                          className="min-w-0 rounded-xl border border-border bg-card px-3.5 py-2.5"
+                          className="grid min-w-0 gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5"
                         >
-                          <p className="truncate text-sm font-bold">{row.name}</p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {normalizeEmail(row.email)}
-                          </p>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold">{row.name}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {normalizeEmail(row.email)}
+                            </p>
+                          </div>
+                          {result.code ? (
+                            <ActivationCode code={result.code} student={row.name} />
+                          ) : outcome !== "assigned" ? (
+                            <p className="text-xs leading-5 text-muted-foreground">
+                              No code was made. Use Activation code in the invitation list.
+                            </p>
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -262,11 +277,14 @@ export function StudentOnboardingDialog({
               <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-secondary/60 p-3.5 text-sm leading-6">
                 <Info className="mt-0.5 size-5 text-primary" aria-hidden="true" />
                 <span>
-                  No email was sent. Ask invited students to create their account from the sign-in
-                  page with exactly the email address shown here. Their teams switch on by
-                  themselves once they confirm that email.
+                  No email was sent. Give each student their code now — it is shown only once and
+                  works for 14 days. On the sign-in page they choose “Activate with a coach code”
+                  and enter their name and email exactly as shown here.
                 </span>
               </p>
+            ) : null}
+            {codeList ? (
+              <CopyButton text={codeList} label="Copy all names, emails and codes" />
             ) : null}
 
             <div className="grid gap-2 sm:grid-cols-2">

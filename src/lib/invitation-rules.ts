@@ -3,8 +3,8 @@ import { getDataErrorMessage, normalizeTeamNumber } from "@/lib/tournament-rules
 export type InvitationStatus = "pending" | "accepted" | "expired" | "cancelled" | "failed";
 
 export const INVITATION_STATUS_LABELS: Record<InvitationStatus, string> = {
-  pending: "Pending",
-  accepted: "Accepted",
+  pending: "Awaiting registration",
+  accepted: "Registered",
   expired: "Expired",
   cancelled: "Cancelled",
   failed: "Email failed",
@@ -286,8 +286,8 @@ export type OnboardOutcome = "assigned" | "invited" | "awaiting_confirmation";
 
 export const ONBOARD_OUTCOME_LABELS: Record<OnboardOutcome, string> = {
   assigned: "Added to their teams now",
-  invited: "Invited — waiting for them to create an account",
-  awaiting_confirmation: "Invited — waiting for them to confirm their email",
+  invited: "Awaiting registration — give them their activation code",
+  awaiting_confirmation: "Awaiting registration — their code finishes the account they started",
 };
 
 export function getInvitationErrorMessage(error: unknown): string {

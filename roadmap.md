@@ -35,5 +35,6 @@
 - [x] Database: `scout_invitations` and `scout_invitation_teams` (coach-only), verified-email claiming, coach onboarding and edit actions; 14-day expiry (owner's answer).
 - [x] Access rules, duplicate rule and claiming tested in the real database: 37 rolled-back checks passed.
 - [x] Scouts page: Add students (single + CSV with several teams), roster review, results, invitations with edit / cancel / reopen; walkthrough passed on mobile and desktop against a stand-in backend.
-- [ ] Owner: after publishing, onboard one real student and have them register and confirm their email, to confirm the automatic claim end to end (no account is created or altered for checks).
+- [x] Coach-issued activation codes: database (hashed, single-use, 14 days, 10-attempt lock), coach code controls, student activation on the sign-in page; 30 rolled-back database checks passed.
+- [ ] Owner: after publishing, onboard one real student, hand over the code and have them activate, to confirm account creation and sign-in end to end (no account is created or altered for checks).
 - [ ] Future: send and resend invitation emails once an email provider is chosen (database is ready; nothing is sent today).

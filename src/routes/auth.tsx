@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, CircleAlert, LoaderCircle, MailCheck } from "lucide-react";
+import { ArrowRight, CircleAlert, KeyRound, LoaderCircle, MailCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { ActivateAccount } from "@/components/auth/activate-account";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type AuthMode = "sign-in" | "register";
+type AuthMode = "sign-in" | "register" | "activate";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -147,6 +148,18 @@ function AuthPage() {
         >
           Back to sign in
         </Button>
+      </AuthLayout>
+    );
+  }
+
+  if (mode === "activate") {
+    return (
+      <AuthLayout
+        eyebrow="Coach-issued code"
+        title="Activate your account."
+        description="Enter your name, email and the activation code your coach gave you, then choose a password."
+      >
+        <ActivateAccount onBack={() => changeMode("sign-in")} />
       </AuthLayout>
     );
   }
@@ -282,6 +295,16 @@ function AuthPage() {
               : "Sign in"}
         </Button>
       </form>
+
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => changeMode("activate")}
+        className="mt-5 h-auto min-h-14 w-full rounded-xl px-4 py-3 text-sm font-bold whitespace-normal"
+      >
+        <KeyRound className="size-5 shrink-0" aria-hidden="true" />
+        Activate with a coach code
+      </Button>
 
       <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
         New accounts receive the default scout role. Coach access is never self-assigned.

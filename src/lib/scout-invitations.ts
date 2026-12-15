@@ -16,6 +16,8 @@ export type ScoutInvitation = {
   expiresAt: string;
   createdAt: string;
   acceptedAt: string | null;
+  /** When the current activation code was issued; the code itself is never readable. */
+  codeIssuedAt: string | null;
   teamIds: string[];
 };
 
@@ -41,7 +43,7 @@ export const scoutInvitationsQueryOptions = queryOptions({
     const { data, error } = await supabase
       .from("scout_invitations")
       .select(
-        "id, email, display_name, status, expires_at, created_at, accepted_at, scout_invitation_teams(silver_owl_team_id)",
+        "id, email, display_name, status, expires_at, created_at, accepted_at, activation_code_set_at, scout_invitation_teams(silver_owl_team_id)",
       )
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -54,6 +56,7 @@ export const scoutInvitationsQueryOptions = queryOptions({
       expiresAt: row.expires_at,
       createdAt: row.created_at,
       acceptedAt: row.accepted_at,
+      codeIssuedAt: row.activation_code_set_at,
       teamIds: row.scout_invitation_teams.map((team) => team.silver_owl_team_id),
     }));
   },
@@ -62,8 +65,8 @@ export const scoutInvitationsQueryOptions = queryOptions({
 
 export type StudentInput = { key: string; name: string; email: string; teamIds: string[] };
 export type StudentResult =
-  | { key: string; outcome: OnboardOutcome; error?: never }
-  | { key: string; outcome?: never; error: string };
+  | { key: string; outcome: OnboardOutcome; code?: string; error?: never }
+  | { key: string; outcome?: never; code?: never; error: string };
 
 function isOutcome(value: string): value is OnboardOutcome {
   return value === "assigned" || value === "invited" || value === "awaiting_confirmation";
@@ -71,8 +74,8 @@ function isOutcome(value: string): value is OnboardOutcome {
 
 /**
  * Onboards students one by one through the coach-only database action, which looks each email up
- * on the server: a confirmed scout is added to the teams at once, everyone else gets an invitation.
- * One student failing never stops the others.
+ * on the server: a confirmed scout is added to the teams at once, everyone else gets an invitation
+ * with a fresh activation code. One student failing never stops the others.
  */
 export async function onboardStudents(input: {
   students: StudentInput[];
@@ -87,11 +90,30 @@ export async function onboardStudents(input: {
     });
     const outcome = data?.[0]?.outcome;
     if (error) results.push({ key: student.key, error: getInvitationErrorMessage(error) });
-    else if (outcome && isOutcome(outcome)) results.push({ key: student.key, outcome });
-    else results.push({ key: student.key, error: "Something went wrong. Try this student again." });
+    else if (outcome && isOutcome(outcome)) {
+      const invitationId = outcome === "assigned" ? null : data[0]?.scout_invitation_id;
+      // A code that could not be made here can still be issued from the invitation list.
+      const code = invitationId
+        ? await generateActivationCode({ invitationId }).catch(() => undefined)
+        : undefined;
+      results.push({ key: student.key, outcome, ...(code ? { code } : {}) });
+    } else
+      results.push({ key: student.key, error: "Something went wrong. Try this student again." });
     input.onProgress?.(results.length);
   }
   return results;
+}
+
+/**
+ * Coach-only: issues a new single-use activation code for an open invitation and returns it once.
+ * Only its hash is stored, the previous code stops working, and the invitation gets a fresh 14 days.
+ */
+export async function generateActivationCode(input: { invitationId: string }) {
+  const { data, error } = await supabase.rpc("generate_scout_activation_code", {
+    _invitation_id: input.invitationId,
+  });
+  if (error) throw error;
+  return data;
 }
 
 /** Changes an open invitation's name and teams in one step. The email cannot be changed. */
