@@ -12,23 +12,24 @@ export type BuildStage = {
   title: string;
   description: string;
   icon: LucideIcon;
-  status: "Up next" | "Planned";
+  status: "Available" | "Up next" | "Planned";
 };
 
 export const buildStages: BuildStage[] = [
   {
     number: "01",
     title: "Tournament management",
-    description: "Create an event workspace and establish the structure for the tournament day.",
+    description:
+      "Manage events, divisions, teams and qualification match schedules for the tournament day.",
     icon: CalendarDays,
-    status: "Up next",
+    status: "Available",
   },
   {
     number: "02",
     title: "Match scouting",
     description: "Capture consistent observations quickly with controls designed for the stands.",
     icon: ClipboardCheck,
-    status: "Planned",
+    status: "Up next",
   },
   {
     number: "03",

@@ -1,242 +1,237 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  Link,
-  useNavigate,
-  useRouter,
-  type ErrorComponentProps,
-} from "@tanstack/react-router";
-import {
-  CalendarDays,
-  CheckCircle2,
-  CircleAlert,
-  LoaderCircle,
-  LogOut,
-  Mail,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CalendarDays, ChevronRight, Info, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 
-import { OwlMark } from "@/components/owl-mark";
+import { AppShell } from "@/components/app-shell";
+import { EventFormDialog } from "@/components/tournaments/event-form-dialog";
+import { EmptyState, primaryButtonClass, StatusBadge } from "@/components/tournaments/ui";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import { accountQueryOptions, getAuthErrorMessage } from "@/lib/auth";
+import { WorkspaceError, WorkspaceNotFound, WorkspacePending } from "@/components/workspace-states";
+import { useAccount } from "@/hooks/use-account";
+import { accountQueryOptions } from "@/lib/auth";
+import { formatEventDates, groupEvents } from "@/lib/tournament-rules";
+import { eventsQueryOptions, scoutAccessQueryOptions, type EventSummary } from "@/lib/tournaments";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Your workspace | Owls Nest" },
+      { title: "Events | Owls Nest" },
       {
         name: "description",
-        content: "Your protected Silver Owl Robotics account and access details.",
+        content: "Active, upcoming and completed VEX tournaments for Silver Owl Robotics.",
       },
-      { property: "og:title", content: "Your workspace | Owls Nest" },
+      { property: "og:title", content: "Events | Owls Nest" },
       {
         property: "og:description",
-        content: "Your protected Silver Owl Robotics account and access details.",
+        content: "Active, upcoming and completed VEX tournaments for Silver Owl Robotics.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(accountQueryOptions(context.authUser.id)),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(accountQueryOptions(context.authUser.id)),
+      context.queryClient.ensureQueryData(eventsQueryOptions),
+      context.queryClient.ensureQueryData(scoutAccessQueryOptions(context.authUser.id)),
+    ]);
+  },
   component: DashboardPage,
-  errorComponent: AccountError,
-  notFoundComponent: AccountNotFound,
+  pendingComponent: WorkspacePending,
+  errorComponent: WorkspaceError,
+  notFoundComponent: WorkspaceNotFound,
 });
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { authUser, queryClient } = Route.useRouteContext();
-  const { data: account } = useSuspenseQuery(accountQueryOptions(authUser.id));
-  const [signingOut, setSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState("");
+  const { authUser, account, isCoach } = useAccount();
+  const { data: events } = useSuspenseQuery(eventsQueryOptions);
+  const { data: hasScoutAccess } = useSuspenseQuery(scoutAccessQueryOptions(authUser.id));
+  const [creating, setCreating] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    setSignOutError("");
-
-    try {
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      await navigate({ to: "/auth", replace: true });
-    } catch (error) {
-      setSignOutError(getAuthErrorMessage(error));
-      setSigningOut(false);
-    }
-  }
-
-  const roles = account.roles.length
-    ? account.roles.map((role) => (role === "coach" ? "Coach" : "Scout")).join(", ")
-    : "No role assigned";
+  const groups = groupEvents(events);
+  const visibleCount = events.length - groups.archived.length;
+  const seasons = [...new Set(events.flatMap((event) => (event.season ? [event.season] : [])))];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/80 bg-card/85">
-        <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-10">
-          <Link
-            to="/dashboard"
-            aria-label="Owls Nest workspace"
-            className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+    <AppShell>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="min-w-0">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-primary uppercase">
+            Tournament management
+          </p>
+          <h1 className="mt-2 font-display text-3xl leading-tight font-bold tracking-[-0.04em] sm:text-4xl">
+            Events
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {account.displayName ? `Welcome, ${account.displayName}. ` : ""}
+            Choose an event to see its divisions, teams and match schedule.
+          </p>
+        </div>
+        {isCoach ? (
+          <Button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
+            <Plus aria-hidden="true" /> New event
+          </Button>
+        ) : null}
+      </div>
+
+      {!isCoach && !hasScoutAccess ? (
+        <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border border-primary/15 bg-surface-tint p-4 text-sm leading-6">
+          <Info className="mt-0.5 size-5 text-primary" aria-hidden="true" />
+          <p>
+            Your account isn't assigned to an active Silver Owl team yet, so tournament information
+            is hidden. Ask a coach to add you to a team.
+          </p>
+        </div>
+      ) : null}
+
+      {visibleCount === 0 ? (
+        <div className="mt-6">
+          <EmptyState
+            icon={CalendarDays}
+            title="No events yet"
+            action={
+              isCoach ? (
+                <Button
+                  type="button"
+                  onClick={() => setCreating(true)}
+                  className={primaryButtonClass}
+                >
+                  <Plus aria-hidden="true" /> Create the first event
+                </Button>
+              ) : undefined
+            }
           >
-            <OwlMark className="size-11 shrink-0 text-primary" />
-            <span className="min-w-0">
-              <span className="block truncate font-display text-lg font-bold tracking-[-0.03em]">
-                Owls Nest
-              </span>
-              <span className="block truncate font-mono text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
-                Account workspace
-              </span>
-            </span>
-          </Link>
+            {isCoach
+              ? "Create a tournament to start adding its divisions, teams and qualification matches."
+              : "Events appear here once a coach adds them."}
+          </EmptyState>
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-9">
+          <EventSection title="Active now" events={groups.active}>
+            No event is active right now. Upcoming and completed events are listed below.
+          </EventSection>
+          <EventSection title="Upcoming" events={groups.upcoming}>
+            No upcoming events are scheduled.
+          </EventSection>
+          <EventSection title="Completed" events={groups.completed}>
+            No events have been completed yet.
+          </EventSection>
+          {groups.cancelled.length > 0 ? (
+            <EventSection title="Cancelled" events={groups.cancelled}>
+              {null}
+            </EventSection>
+          ) : null}
+        </div>
+      )}
+
+      {groups.archived.length > 0 ? (
+        <div className="mt-9">
           <Button
             type="button"
             variant="outline"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="min-h-12 shrink-0 rounded-xl px-4 text-sm font-bold"
+            aria-expanded={showArchived}
+            onClick={() => setShowArchived((current) => !current)}
+            className={primaryButtonClass}
           >
-            {signingOut ? (
-              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <LogOut className="size-4" aria-hidden="true" />
-            )}
-            {signingOut ? "Signing out…" : "Sign out"}
+            {showArchived ? "Hide" : "Show"} archived events ({groups.archived.length})
           </Button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
-        {signOutError ? (
-          <div
-            role="alert"
-            className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 text-destructive"
-          >
-            <CircleAlert className="mt-0.5 size-5" aria-hidden="true" />
-            <p>{signOutError}</p>
-          </div>
-        ) : null}
-
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-primary uppercase">
-            <CheckCircle2 className="size-3.5" aria-hidden="true" />
-            Authenticated workspace
-          </div>
-          <h1 className="mt-6 font-display text-4xl leading-tight font-bold tracking-[-0.05em] text-balance sm:text-5xl">
-            Welcome{account.displayName ? `, ${account.displayName}` : " to Owls Nest"}.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-            Your account and protected access are ready. Tournament tools will be introduced in
-            their own focused stages.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <section className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-7">
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary">
-                <UserRound className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-bold tracking-[-0.025em]">Your account</h2>
+          {showArchived ? (
+            <div className="mt-5">
+              <EventSection title="Archived" events={groups.archived}>
+                {null}
+              </EventSection>
             </div>
-            <dl className="mt-7 space-y-5">
-              <div>
-                <dt className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase">
-                  <Mail className="size-4" aria-hidden="true" /> Email
-                </dt>
-                <dd className="mt-2 break-all text-sm font-semibold">
-                  {authUser.email || "Not provided"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Display name</dt>
-                <dd className="mt-2 text-sm font-semibold">{account.displayName || "Not set"}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-7">
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary">
-                <ShieldCheck className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-bold tracking-[-0.025em]">Your access</h2>
-            </div>
-            <p className="mt-7 text-xs font-bold text-muted-foreground uppercase">Assigned role</p>
-            <p className="mt-2 font-display text-2xl font-bold tracking-[-0.03em]">{roles}</p>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              This role comes from protected Owls Nest records. It cannot be selected or changed
-              from this screen.
-            </p>
-          </section>
+          ) : null}
         </div>
+      ) : null}
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-primary/10 bg-surface-tint">
-          <div className="grid gap-5 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-8">
-            <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
-              <CalendarDays className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-primary uppercase">
-                Stage 01 · Tournament management
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.035em]">
-                Tournament tools are not built yet.
-              </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-                This protected workspace is intentionally limited to authentication and account
-                access. No event, scouting, or alliance-selection data is being shown or invented.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
-
-function AccountError({ reset }: ErrorComponentProps) {
-  const router = useRouter();
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-7 text-center shadow-card">
-        <CircleAlert className="mx-auto size-8 text-destructive" aria-hidden="true" />
-        <h1 className="mt-5 font-display text-2xl font-bold">Your account could not be loaded</h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Check your connection and try again. No account records have been changed.
-        </p>
-        <Button
-          type="button"
-          onClick={() => {
-            void router.invalidate();
-            reset();
+      {creating ? (
+        <EventFormDialog
+          event={null}
+          seasons={seasons}
+          onOpenChange={setCreating}
+          onSaved={(eventId) => {
+            setCreating(false);
+            void navigate({ to: "/events/$eventId", params: { eventId } });
           }}
-          className="mt-6 min-h-12 w-full rounded-xl font-bold"
-        >
-          Try again
-        </Button>
-        <Button asChild variant="outline" className="mt-3 min-h-12 w-full rounded-xl font-bold">
-          <Link to="/auth">Back to sign in</Link>
-        </Button>
-      </div>
-    </div>
+        />
+      ) : null}
+    </AppShell>
   );
 }
 
-function AccountNotFound() {
+function EventSection({
+  title,
+  events,
+  children,
+}: {
+  title: string;
+  events: EventSummary[];
+  children: React.ReactNode;
+}) {
+  const headingId = `events-${title.toLowerCase().replace(/\s+/g, "-")}`;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5">
-      <div className="text-center">
-        <h1 className="font-display text-2xl font-bold">Workspace page not found</h1>
-        <Button asChild className="mt-5 min-h-12 rounded-xl font-bold">
-          <Link to="/dashboard">Return to your workspace</Link>
-        </Button>
-      </div>
-    </div>
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="font-display text-lg font-bold tracking-[-0.02em]">
+        {title}{" "}
+        <span className="font-mono text-sm font-medium text-muted-foreground">{events.length}</span>
+      </h2>
+      {events.length === 0 ? (
+        <p className="mt-3 rounded-2xl border border-dashed border-border bg-card/60 p-4 text-sm leading-6 text-muted-foreground">
+          {children}
+        </p>
+      ) : (
+        <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {events.map((event) => (
+            <li key={event.id}>
+              <Link
+                to="/events/$eventId"
+                params={{ eventId: event.id }}
+                className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border border-border bg-card p-5 shadow-card transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <div className="min-w-0">
+                  <StatusBadge status={event.status} archived={Boolean(event.archived_at)} />
+                  <p className="mt-3 font-display text-lg leading-snug font-bold tracking-[-0.02em] break-words">
+                    {event.event_name}
+                  </p>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    {formatEventDates(event.start_date, event.end_date)}
+                  </p>
+                  {event.location ? (
+                    <p className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-1.5 text-sm text-muted-foreground">
+                      <MapPin className="size-4" aria-hidden="true" />
+                      <span className="truncate">{event.location}</span>
+                    </p>
+                  ) : null}
+                  <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    {(
+                      [
+                        ["Divisions", event.divisionCount],
+                        ["Teams", event.teamCount],
+                        ["Matches", event.matchCount],
+                      ] as const
+                    ).map(([label, count]) => (
+                      <div key={label} className="rounded-xl bg-muted px-2 py-2">
+                        <dd className="font-mono text-base font-semibold">{count}</dd>
+                        <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <ChevronRight
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

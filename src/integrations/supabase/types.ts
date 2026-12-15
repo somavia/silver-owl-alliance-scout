@@ -103,6 +103,7 @@ export type Database = {
           event_id: string
           id: string
           organization_name: string | null
+          source: Database["public"]["Enums"]["event_source"]
           team_name: string
           updated_at: string
           vex_team_number: string
@@ -113,6 +114,7 @@ export type Database = {
           event_id: string
           id?: string
           organization_name?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
           team_name: string
           updated_at?: string
           vex_team_number: string
@@ -122,6 +124,7 @@ export type Database = {
           event_id?: string
           id?: string
           organization_name?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
           team_name?: string
           updated_at?: string
           vex_team_number?: string
@@ -138,12 +141,15 @@ export type Database = {
       }
       events: {
         Row: {
+          archived_at: string | null
           created_at: string
           end_date: string
           event_name: string
           event_url: string | null
           id: string
+          last_synced_at: string | null
           location: string | null
+          season: string | null
           source: Database["public"]["Enums"]["event_source"]
           start_date: string
           status: Database["public"]["Enums"]["event_status"]
@@ -152,12 +158,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           created_at?: string
           end_date: string
           event_name: string
           event_url?: string | null
           id?: string
+          last_synced_at?: string | null
           location?: string | null
+          season?: string | null
           source?: Database["public"]["Enums"]["event_source"]
           start_date: string
           status?: Database["public"]["Enums"]["event_status"]
@@ -165,12 +174,15 @@ export type Database = {
           vex_event_id?: string | null
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           end_date?: string
           event_name?: string
           event_url?: string | null
           id?: string
+          last_synced_at?: string | null
           location?: string | null
+          season?: string | null
           source?: Database["public"]["Enums"]["event_source"]
           start_date?: string
           status?: Database["public"]["Enums"]["event_status"]
@@ -178,6 +190,59 @@ export type Database = {
           vex_event_id?: string | null
         }
         Relationships: []
+      }
+      match_alliance_teams: {
+        Row: {
+          alliance: Database["public"]["Enums"]["alliance_color"]
+          created_at: string
+          event_id: string
+          event_team_id: string
+          match_id: string
+          position: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alliance: Database["public"]["Enums"]["alliance_color"]
+          created_at?: string
+          event_id: string
+          event_team_id: string
+          match_id: string
+          position: number
+          updated_at?: string
+        }
+        Update: {
+          alliance?: Database["public"]["Enums"]["alliance_color"]
+          created_at?: string
+          event_id?: string
+          event_team_id?: string
+          match_id?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_alliance_teams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_alliance_teams_event_match_fkey"
+            columns: ["event_id", "match_id"]
+            isOneToOne: false
+            referencedRelation: "qualification_matches"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "match_alliance_teams_event_team_fkey"
+            columns: ["event_id", "event_team_id"]
+            isOneToOne: false
+            referencedRelation: "event_teams"
+            referencedColumns: ["event_id", "id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -200,6 +265,61 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      qualification_matches: {
+        Row: {
+          created_at: string
+          division_id: string
+          event_id: string
+          field_name: string | null
+          id: string
+          match_number: number
+          scheduled_at: string | null
+          source: Database["public"]["Enums"]["event_source"]
+          updated_at: string
+          vex_match_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          event_id: string
+          field_name?: string | null
+          id?: string
+          match_number: number
+          scheduled_at?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
+          updated_at?: string
+          vex_match_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          event_id?: string
+          field_name?: string | null
+          id?: string
+          match_number?: number
+          scheduled_at?: string | null
+          source?: Database["public"]["Enums"]["event_source"]
+          updated_at?: string
+          vex_match_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qualification_matches_event_division_fkey"
+            columns: ["event_id", "division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "qualification_matches_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       silver_owl_teams: {
         Row: {
@@ -299,9 +419,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_qualification_match: {
+        Args: {
+          _blue: string[]
+          _division_id: string
+          _event_id: string
+          _field_name: string
+          _match_id: string
+          _match_number: number
+          _red: string[]
+          _scheduled_at: string
+        }
+        Returns: string
+      }
     }
     Enums: {
+      alliance_color: "red" | "blue"
       app_role: "coach" | "scout"
       event_source: "vex_import" | "manual"
       event_status: "upcoming" | "active" | "completed" | "cancelled"
@@ -433,6 +566,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      alliance_color: ["red", "blue"],
       app_role: ["coach", "scout"],
       event_source: ["vex_import", "manual"],
       event_status: ["upcoming", "active", "completed", "cancelled"],
